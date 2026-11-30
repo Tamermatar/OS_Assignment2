@@ -1,0 +1,55 @@
+CSE233 - Assignment 2
+Tamer Sameh Youssef
+
+1. process_creation.c
+fork() makes a copy of the running process. The original is the parent and the
+copy is the child and both continue from the line after fork(). 
+fork() returns 0 in the child the child's PID in the parent and -1 if it fails. 
+The program checks that value and prints a different message for each case one from the parent and one from the child.
+
+2. Background process (sleep 300 & jobs)
+The & runs the command in the background so I get my prompt back. "jobs" lists
+the background jobs.
+
+3. Stopping a process (ps aux | grep sleep kill <PID>)
+ps finds the PID of the sleep process and kill ends it.
+Running ps again shows it's gone.
+
+4. Pause and resume (kill -STOP kill -CONT)
+-STOP freezes the process without ending it. -CONT lets it carry on.
+
+5. file1.c and file2.c
+file1.c defines hello() and file2.c calls it from main(). Compiling them
+together lets the linker connect the call to the definition. When I changed the
+message in file1.c and rebuilt the output changed without touching file2.c.
+Linking file2.c alone gave "undefined reference to 'hello' ".
+
+6. simple_program.c
+A program that prints one line. "ldd simple_program" shows the shared libraries
+it needs: linux-vdso.so.1 (from the kernel) libc.so.6 (the C library which
+has printf) and ld-linux-x86-64.so.2 (the dynamic loader).
+
+
+THE MAKEFILE
+
+It builds the three programs with gcc: process_creation from
+process_creation.c output_program from file1.c and file2.c together and
+simple_program from simple_program.c. Typing "make" builds all of them.
+"make run" runs them "make shell-demo" runs process_demo.sh (exercises 2-4)
+"make ldd" runs ldd and "make clean" deletes the compiled files.
+
+
+LINKER
+
+The compiler turns each .c file into an object file but those can't run alone
+because they may call functions defined elsewhere. The linker combines them
+with the libraries into one executable by matching each function call to its
+definition and assigning final addresses. It works at build time.
+
+
+LOADER
+
+The loader is the part of the OS that gets a program ready to run. It puts the
+program's code and data into memory sets up the stack loads the shared
+libraries it needs and starts it at the entry point. It works at run time.
+So the linker builds the executable and the loader runs it.

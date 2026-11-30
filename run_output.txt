@@ -1,0 +1,50 @@
+$ make
+gcc process_creation.c -o process_creation
+gcc file1.c file2.c -o output_program
+gcc simple_program.c -o simple_program
+
+$ make run
+./process_creation
+This is the parent process. PID: 198
+This is the child process. PID: 199
+./output_program
+Hello from file1!
+./simple_program
+This is a simple program.
+
+$ make ldd
+ldd simple_program
+	linux-vdso.so.1 (0x00007f313292f000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f3132600000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f3132931000)
+
+$ make shell-demo
+bash process_demo.sh
+== Exercise 2: start a process in the background ==
+Started 'sleep 300' in the background, PID = 212
+--- jobs ---
+[1]+  Running                 sleep 300 &
+
+== Exercise 3: find and stop the process ==
+--- ps aux | grep sleep ---
+root       212  0.0  0.0   2724  1728 ?        S    13:39   0:00 sleep 300
+Sent SIGTERM with: kill 212
+--- ps aux | grep sleep (after kill) ---
+(no sleep process found - it was stopped)
+
+== Exercise 4: pause and resume a process ==
+Started a new 'sleep 300', PID = 217
+After kill -STOP (state T = stopped):
+  PID STAT CMD
+  217 T    sleep 300
+After kill -CONT (state S = sleeping, running again):
+  PID STAT CMD
+  217 S    sleep 300
+
+Cleaned up.
+
+--- Linker error demo: link file2.c alone ---
+$ gcc file2.c -o broken
+/usr/bin/ld: /tmp/ccJJ5bjq.o: in function `main':
+file2.c:(.text+0xe): undefined reference to `hello'
+collect2: error: ld returned 1 exit status
